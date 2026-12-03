@@ -1,0 +1,16 @@
+# Замените yourdomain.kz на ваш реальный домен
+yourdomain.kz {
+	encode zstd gzip
+
+	reverse_proxy catalog-app:3000 {
+		header_up Host {host}
+		header_up X-Real-IP {remote_host}
+		header_up X-Forwarded-For {remote_host}
+		header_up X-Forwarded-Proto {scheme}
+	}
+}
+
+# Автоматический редирект с www на основной домен
+www.yourdomain.kz {
+	redir https://yourdomain.kz{uri} permanent
+}

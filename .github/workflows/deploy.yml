@@ -1,0 +1,57 @@
+name: Deploy Catalog Engine Pro to VPS
+
+on:
+  push:
+    branches:
+      - main
+
+# Предотвращает наложение сборок, если вы сделали два пуша подряд
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build & Restart on VPS
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          port: ${{ secrets.VPS_PORT || 22 }}
+          script_stop: true
+          command_timeout: 30m
+          script: |
+            set -euo pipefail
+            cd "${{ secrets.PROJECT_PATH }}"
+
+            echo "📥 Подтягиваем свежий код из main..."
+            git fetch origin main
+            git reset --hard origin/main
+
+            echo "🏗️ Пересобираем и перезапускаем catalog-app..."
+            docker compose up -d --build --no-deps catalog-app
+
+            echo "🩺 Проверяем healthcheck..."
+            for i in 1 2 3 4 5 6 7 8 9 10; do
+              status="$(docker inspect --format='{{.State.Health.Status}}' catalog-app 2>/dev/null || echo starting)"
+              if [ "$status" = "healthy" ]; then
+                echo "catalog-app is healthy"
+                break
+              fi
+              if [ "$i" -eq 10 ]; then
+                echo "catalog-app healthcheck failed: $status"
+                docker compose logs --tail=80 catalog-app
+                exit 1
+              fi
+              sleep 3
+            done
+
+            echo "🧹 Очищаем старые неиспользуемые Docker-образы..."
+            docker image prune -f
+
+            echo "✅ Деплой успешно завершен!"
