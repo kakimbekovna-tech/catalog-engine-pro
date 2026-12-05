@@ -14,6 +14,7 @@ interface CatalogCardProps {
 
 export function CatalogCard({ item, onOpen }: CatalogCardProps) {
   const accent = getAccentClasses(SITE_CONFIG.accentColor);
+  const featureBadges = Object.entries(item.specs).slice(0, 2);
 
   return (
     <article
@@ -45,7 +46,7 @@ export function CatalogCard({ item, onOpen }: CatalogCardProps) {
 
       <div className="flex flex-1 flex-col gap-3 p-4">
         <div className="space-y-1.5">
-          <h3 className="line-clamp-2 text-base font-semibold text-slate-900">
+          <h3 className="line-clamp-2 min-h-[3rem] text-base font-semibold text-slate-900">
             {item.title}
           </h3>
           <div className="flex items-center gap-1.5 text-sm text-slate-500">
@@ -56,9 +57,22 @@ export function CatalogCard({ item, onOpen }: CatalogCardProps) {
             <span>·</span>
             <span>{item.reviewsCount} отзывов</span>
           </div>
-          <p className="line-clamp-2 text-sm text-slate-500">
+          <p className="line-clamp-2 min-h-[2.5rem] text-sm leading-5 text-slate-500">
             {item.shortDescription}
           </p>
+          {featureBadges.length > 0 ? (
+            <div className="flex flex-wrap gap-1.5 pt-0.5">
+              {featureBadges.map(([key, value]) => (
+                <span
+                  key={key}
+                  className="max-w-full truncate rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-600"
+                  title={`${key.replaceAll("_", " ")}: ${value}`}
+                >
+                  {value}
+                </span>
+              ))}
+            </div>
+          ) : null}
         </div>
 
         <div className="mt-auto flex items-end justify-between gap-3 pt-1">

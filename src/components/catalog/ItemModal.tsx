@@ -2,7 +2,14 @@
 
 import Image from "next/image";
 import { useEffect, useId, useState, type FormEvent } from "react";
-import { CheckCircle2, Loader2, Minus, Plus, X } from "lucide-react";
+import {
+  CheckCircle2,
+  Loader2,
+  Minus,
+  Plus,
+  Store,
+  X,
+} from "lucide-react";
 import type { CatalogItem } from "@/types/catalog";
 import type {
   OrderErrorResponse,
@@ -60,8 +67,10 @@ export function ItemModal({ item, open, onClose }: ItemModalProps) {
   useEffect(() => {
     if (!open) return;
 
-    const previousOverflow = document.body.style.overflow;
+    const previousBodyOverflow = document.body.style.overflow;
+    const previousHtmlOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
@@ -69,7 +78,8 @@ export function ItemModal({ item, open, onClose }: ItemModalProps) {
 
     window.addEventListener("keydown", onKeyDown);
     return () => {
-      document.body.style.overflow = previousOverflow;
+      document.body.style.overflow = previousBodyOverflow;
+      document.documentElement.style.overflow = previousHtmlOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
   }, [open, onClose]);
@@ -227,6 +237,36 @@ export function ItemModal({ item, open, onClose }: ItemModalProps) {
                       </div>
                     ))}
                   </dl>
+                </div>
+
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                  <div className="flex items-start gap-3">
+                    <div
+                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${accent.softBg}`}
+                    >
+                      <Store
+                        className={`h-5 w-5 ${accent.softText}`}
+                        aria-hidden
+                      />
+                    </div>
+                    <div className="min-w-0 space-y-1">
+                      <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
+                        Продавец
+                      </p>
+                      <p className="font-semibold text-slate-900">
+                        {SITE_CONFIG.seller.name}
+                      </p>
+                      <p className="text-sm text-slate-600">
+                        {SITE_CONFIG.seller.role}
+                      </p>
+                      <p className="text-sm font-medium text-slate-800">
+                        {SITE_CONFIG.seller.contact}
+                      </p>
+                      <p className="text-xs text-slate-500">
+                        {SITE_CONFIG.seller.note}
+                      </p>
+                    </div>
+                  </div>
                 </div>
 
                 <button
